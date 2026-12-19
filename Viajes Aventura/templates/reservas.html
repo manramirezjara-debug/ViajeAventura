@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Reservas · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>{% if operador %}Historial de reservas{% else %}Mi historial de reservas{% endif %}</h1>
+{% if reservas %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Reserva</th>
+        {% if operador %}<th>Cliente</th>{% endif %}
+        <th>Paquete</th><th>Fecha del viaje</th><th>Personas</th><th>Total</th><th>Estado</th><th>Creada</th>
+        {% if not operador %}<th>Acciones</th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for reserva in reservas %}
+        <tr>
+          <td>#{{ reserva.id }}</td>
+          {% if operador %}<td>{{ reserva.cliente }}</td>{% endif %}
+          <td>{{ reserva.paquete }}</td>
+          <td>{{ reserva.fecha_inicio }} al {{ reserva.fecha_fin }}</td>
+          <td>{{ reserva.cantidad_personas }}</td>
+          <td>${{ "%.2f"|format(reserva.costo_total) }}</td>
+          <td>{{ reserva.estado|capitalize }}</td>
+          <td>{{ reserva.creada_en.strftime("%Y-%m-%d %H:%M") }}</td>
+          {% if not operador %}
+            <td>
+              {% if reserva.estado != 'cancelada' and reserva.puede_cancelar %}
+                <form method="post" action="{{ url_for('cancelar_reserva', reserva_id=reserva.id) }}"
+                      onsubmit="return confirm('¿Cancelar esta reserva?');">
+                  <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+                  <button class="danger" type="submit">Cancelar</button>
+                </form>
+              {% elif reserva.estado != 'cancelada' %}
+                No cancelable (viaje iniciado)
+              {% endif %}
+            </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <section class="panel"><p>No hay reservas para mostrar.</p><a class="button" href="{{ url_for('inicio') }}">Ver paquetes</a></section>
+{% endif %}
+{% endblock %}

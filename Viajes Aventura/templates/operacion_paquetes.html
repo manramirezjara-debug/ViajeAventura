@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Disponibilidad · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Disponibilidad de paquetes</h1>
+<p>Como empleado, puedes ajustar cupos sin modificar precios, fechas ni destinos. Los cupos no pueden quedar por debajo de las reservas activas.</p>
+{% if paquetes %}
+  <div class="grid">
+    {% for paquete in paquetes %}
+      <article class="card">
+        <h2>{{ paquete.nombre }}</h2>
+        <p>{{ paquete.fecha_inicio }} al {{ paquete.fecha_fin }}</p>
+        <p>{{ paquete.cupos_disponibles }} disponibles de {{ paquete.cupos_totales }}</p>
+        {% if paquete.activo %}
+          <form method="post" action="{{ url_for('actualizar_cupos', paquete_id=paquete.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+            <label for="cupos-{{ paquete.id }}">Cupos totales</label>
+            <input id="cupos-{{ paquete.id }}" name="cupos" type="number" min="1"
+                   value="{{ paquete.cupos_totales }}" required>
+            <button type="submit">Actualizar disponibilidad</button>
+          </form>
+        {% else %}
+          <p>Paquete inactivo.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}<p>No hay paquetes en el catálogo.</p>{% endif %}
+{% endblock %}

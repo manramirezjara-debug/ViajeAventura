@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Oportunidades · Viajes Aventura{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Crece con Viajes Aventura</h1>
+  <p>Buscamos personas que ayuden a diseñar grandes viajes y atender a quienes los viven.</p>
+</section>
+
+<h2>Oportunidades abiertas</h2>
+<div class="grid">
+  <article class="card">
+    <h2>Gerente de Operaciones</h2>
+    <p><strong>Cuenta del sistema:</strong> Administrador</p>
+    <p>Responsable de mantener el catálogo de viajes y coordinar la operación general.</p>
+    <ul>
+      <li>Crear, actualizar y desactivar destinos y paquetes turísticos.</li>
+      <li>Administrar las cuentas y asignar los roles del equipo.</li>
+      <li>Revisar las reservas y consultar el registro de auditoría.</li>
+    </ul>
+    {% if g.usuario and g.usuario.rol == 'administrador' %}
+      <a class="button" href="{{ url_for('cuentas_admin', rol='administrador') }}">
+        Crear cuenta de Gerente de Operaciones
+      </a>
+    {% else %}
+      <p class="muted">La creación de esta cuenta está reservada al administrador del sistema.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <h2>Agente de Viajes</h2>
+    <p><strong>Cuenta del sistema:</strong> Empleado</p>
+    <p>Atiende las solicitudes y acompaña a cada cliente durante el proceso de reserva.</p>
+    <ul>
+      <li>Consultar disponibilidad de paquetes y reservas.</li>
+      <li>Confirmar o cancelar reservas y apoyar con cambios de fechas.</li>
+      <li>Actualizar cupos disponibles sin alterar el catálogo ni los precios.</li>
+    </ul>
+    {% if g.usuario and g.usuario.rol == 'administrador' %}
+      <a class="button" href="{{ url_for('cuentas_admin', rol='empleado') }}">
+        Crear cuenta de Agente de Viajes
+      </a>
+    {% else %}
+      <p class="muted">La creación de esta cuenta está reservada al administrador del sistema.</p>
+    {% endif %}
+  </article>
+</div>
+
+{% if g.usuario and g.usuario.rol == 'cliente' %}
+  <section class="panel">
+    <h2>Escríbele directamente al administrador</h2>
+    <p>Envía una consulta sobre las vacantes o el funcionamiento de los viajes. La conversación solo la ven tu cuenta y el equipo administrador.</p>
+    <div class="chat">
+      {% for mensaje in mensajes %}
+        <article class="chat-message {{ 'mine' if mensaje.remitente_id == g.usuario.id else '' }}">
+          <strong>{{ mensaje.remitente }} · {{ 'Tú' if mensaje.remitente_id == g.usuario.id else 'Administración' }}</strong>
+          <p>{{ mensaje.contenido }}</p>
+          <time>{{ mensaje.enviado_en.strftime("%Y-%m-%d %H:%M") }}</time>
+        </article>
+      {% else %}
+        <p class="muted">Aún no tienes mensajes. Escribe para iniciar la conversación.</p>
+      {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('enviar_mensaje_empleos') }}">
+      <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+      <label for="contenido">Nuevo mensaje</label>
+      <textarea id="contenido" name="contenido" maxlength="2000"
+                placeholder="Escribe tu mensaje (máximo 2000 caracteres)" required></textarea>
+      <p><button type="submit">Enviar mensaje</button></p>
+    </form>
+  </section>
+{% elif g.usuario and g.usuario.rol == 'administrador' %}
+  <section class="panel">
+    <h2>Mensajes de clientes</h2>
+    <p><a class="button" href="{{ url_for('mensajes_admin') }}">Abrir bandeja de mensajes</a></p>
+  </section>
+{% elif not g.usuario %}
+  <section class="panel">
+    <h2>¿Tienes una consulta?</h2>
+    <p>Inicia sesión con tu cuenta de cliente para conversar directamente con administración.</p>
+    <a class="button" href="{{ url_for('ingresar') }}">Iniciar sesión</a>
+  </section>
+{% endif %}
+{% endblock %}

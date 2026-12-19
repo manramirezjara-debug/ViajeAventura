@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Conversación con {{ cliente.nombre }} · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Conversación con {{ cliente.nombre }}</h1>
+<p>{{ cliente.correo }} · @{{ cliente.usuario }}</p>
+<section class="panel">
+  <div class="chat">
+    {% for mensaje in mensajes %}
+      <article class="chat-message {{ 'mine' if mensaje.remitente_id == g.usuario.id else '' }}">
+        <strong>{{ mensaje.remitente }} ·
+          {{ 'Administración' if mensaje.rol_remitente == 'administrador' else 'Cliente' }}
+        </strong>
+        <p>{{ mensaje.contenido }}</p>
+        <time>{{ mensaje.enviado_en.strftime("%Y-%m-%d %H:%M") }}</time>
+      </article>
+    {% else %}
+      <p class="muted">No hay mensajes en esta conversación.</p>
+    {% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('responder_mensajes_admin', cliente_id=cliente.id) }}">
+    <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+    <label for="contenido">Responder al cliente</label>
+    <textarea id="contenido" name="contenido" maxlength="2000"
+              placeholder="Escribe tu respuesta (máximo 2000 caracteres)" required></textarea>
+    <p><button type="submit">Enviar respuesta</button>
+      <a class="button" href="{{ url_for('mensajes_admin') }}">Volver a la bandeja</a></p>
+  </form>
+</section>
+{% endblock %}

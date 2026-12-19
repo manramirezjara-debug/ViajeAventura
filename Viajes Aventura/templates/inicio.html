@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Paquetes turísticos · Viajes Aventura{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Tu próxima aventura comienza aquí</h1>
+  <p>Explora destinos, descubre paquetes y reserva tu próximo viaje.</p>
+  {% if not g.usuario %}<a class="button" href="{{ url_for('registro') }}">Crear cuenta</a>{% endif %}
+</section>
+<h2>Paquetes disponibles</h2>
+{% if paquetes %}
+  <div class="grid">
+    {% for paquete in paquetes %}
+      <article class="card">
+        <h3>{{ paquete.nombre }}</h3>
+        <p>{{ paquete.descripcion }}</p>
+        <p><strong>Destinos:</strong>
+          {% for destino in paquete.destinos %}
+            {{ destino.nombre }} ({{ destino.pais }}){% if not loop.last %} · {% endif %}
+          {% else %}Por confirmar{% endfor %}
+        </p>
+        <p><strong>Fechas:</strong> {{ paquete.fecha_inicio }} al {{ paquete.fecha_fin }}</p>
+        {% if g.usuario and g.usuario.rol in ('cliente', 'empleado', 'administrador') %}
+          <p><strong>Disponibilidad:</strong> {{ paquete.cupos_disponibles }} cupos</p>
+        {% endif %}
+        <p class="price">${{ "%.2f"|format(paquete.costo) }} por persona</p>
+        {% if g.usuario and g.usuario.rol == 'cliente' %}
+          <form method="post" action="{{ url_for('reservar', paquete_id=paquete.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+            <label for="cantidad-{{ paquete.id }}">Personas</label>
+            <input id="cantidad-{{ paquete.id }}" name="cantidad" type="number" min="1"
+                   max="{{ paquete.cupos_disponibles }}" value="1" required>
+            <button type="submit">Solicitar reserva</button>
+          </form>
+        {% elif not g.usuario %}
+          <a class="button" href="{{ url_for('registro') }}">Regístrate para reservar</a>
+        {% elif g.usuario.rol in ('empleado', 'administrador') %}
+          <p class="muted">La reserva debe solicitarla un cliente.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="panel">
+    <p>Aún no hay paquetes disponibles. El administrador puede crear destinos y paquetes desde su cuenta.</p>
+  </section>
+{% endif %}
+{% endblock %}

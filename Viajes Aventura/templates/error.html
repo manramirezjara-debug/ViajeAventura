@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Aviso · Viajes Aventura{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>No se pudo completar la solicitud</h1>
+  <p>{{ mensaje }}</p>
+  <a class="button" href="{{ url_for('inicio') }}">Volver al inicio</a>
+</section>
+{% endblock %}

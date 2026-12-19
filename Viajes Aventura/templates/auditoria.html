@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Auditoría · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Auditoría de operaciones</h1>
+{% if eventos %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>Actor</th><th>Acción</th><th>Entidad</th><th>ID</th><th>Detalle</th></tr></thead>
+      <tbody>
+      {% for evento in eventos %}
+        <tr>
+          <td>{{ evento.creada_en.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td>{{ evento.actor or 'Sistema/cuenta eliminada' }}</td>
+          <td>{{ evento.accion }}</td>
+          <td>{{ evento.entidad }}</td>
+          <td>{{ evento.entidad_id or '—' }}</td>
+          <td><code>{{ evento.detalle|tojson }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}<p>Aún no hay operaciones auditadas.</p>{% endif %}
+{% endblock %}

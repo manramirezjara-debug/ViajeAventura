@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Cuentas y roles · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Cuentas y roles</h1>
+<section class="panel form">
+  <h2>Crear cuenta de operación</h2>
+  <p>Las cuentas creadas aquí pueden ser clientes, empleados o administradores.</p>
+  <form method="post" action="{{ url_for('crear_cuenta_admin') }}">
+    <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" name="nombre" maxlength="120" required>
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" maxlength="254" required>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" minlength="3" maxlength="40" required>
+    <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
+    <input id="contrasena" name="contrasena" type="password" minlength="8" maxlength="1024" required>
+    <label for="rol">Rol</label>
+    <select id="rol" name="rol">
+      <option value="cliente" {% if rol_inicial == 'cliente' %}selected{% endif %}>Cliente</option>
+      <option value="empleado" {% if rol_inicial == 'empleado' %}selected{% endif %}>Empleado / Agente de Viajes</option>
+      <option value="administrador" {% if rol_inicial == 'administrador' %}selected{% endif %}>Administrador / Gerente de Operaciones</option>
+    </select>
+    <p><button type="submit">Crear cuenta</button></p>
+  </form>
+</section>
+<h2>Cuentas existentes</h2>
+{% if usuarios %}
+  <div class="grid">
+    {% for usuario in usuarios %}
+      <article class="card">
+        <h3>{{ usuario.nombre }} · @{{ usuario.usuario }}</h3>
+        <p>{{ usuario.correo }}</p>
+        <form method="post" action="{{ url_for('actualizar_cuenta', usuario_id=usuario.id) }}">
+          <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+          <label for="rol-{{ usuario.id }}">Rol</label>
+          <select id="rol-{{ usuario.id }}" name="rol"
+                  {% if usuario.id == g.usuario.id %}disabled{% endif %}>
+            {% for rol in ('cliente', 'empleado', 'administrador') %}
+              <option value="{{ rol }}" {% if usuario.rol == rol %}selected{% endif %}>{{ rol|capitalize }}</option>
+            {% endfor %}
+          </select>
+          {% if usuario.id == g.usuario.id %}
+            <input type="hidden" name="rol" value="{{ usuario.rol }}">
+            <p class="muted">No puedes cambiar tu propio rol ni desactivar tu cuenta.</p>
+          {% endif %}
+          <label for="activo-{{ usuario.id }}">Estado de cuenta</label>
+          <select id="activo-{{ usuario.id }}" name="activo"
+                  {% if usuario.id == g.usuario.id %}disabled{% endif %}>
+            <option value="true" {% if usuario.activo %}selected{% endif %}>Activa</option>
+            <option value="false" {% if not usuario.activo %}selected{% endif %}>Desactivada</option>
+          </select>
+          {% if usuario.id == g.usuario.id %}<input type="hidden" name="activo" value="true">{% endif %}
+          <p><button type="submit">Guardar rol y estado</button></p>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}<p>No hay cuentas registradas.</p>{% endif %}
+{% endblock %}

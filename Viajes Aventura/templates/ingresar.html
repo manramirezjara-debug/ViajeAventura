@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ingresar · Viajes Aventura{% endblock %}
+{% block content %}
+<section class="panel form">
+  <h1>Ingresar</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" autocomplete="username" required>
+    <label for="contrasena">Contraseña</label>
+    <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+    <p><button type="submit">Iniciar sesión</button></p>
+  </form>
+</section>
+{% endblock %}

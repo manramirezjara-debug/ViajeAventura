@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Operación de reservas · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Operación de reservas</h1>
+{% if reservas %}
+  <div class="grid">
+    {% for reserva in reservas %}
+      <article class="card">
+        <h2>Reserva #{{ reserva.id }} · {{ reserva.paquete }}</h2>
+        <p><strong>Cliente:</strong> {{ reserva.cliente }}</p>
+        <p><strong>Viaje:</strong> {{ reserva.fecha_inicio }} al {{ reserva.fecha_fin }}</p>
+        <p><strong>Personas:</strong> {{ reserva.cantidad_personas }} ·
+           <strong>Total:</strong> ${{ "%.2f"|format(reserva.costo_total) }}</p>
+        <p><strong>Estado:</strong> {{ reserva.estado }}</p>
+        {% if reserva.estado != 'cancelada' %}
+          <form method="post" action="{{ url_for('gestionar_reserva', reserva_id=reserva.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+            <label for="estado-{{ reserva.id }}">Estado de operación</label>
+            <select id="estado-{{ reserva.id }}" name="estado">
+              <option value="confirmada" {% if reserva.estado == 'confirmada' %}selected{% endif %}>Confirmada</option>
+              <option value="cancelada">Cancelar y liberar cupos</option>
+            </select>
+            <label for="inicio-{{ reserva.id }}">Fecha de inicio</label>
+            <input id="inicio-{{ reserva.id }}" name="fecha_inicio" type="date"
+                   value="{{ reserva.fecha_inicio.isoformat() }}" required>
+            <label for="fin-{{ reserva.id }}">Fecha de término</label>
+            <input id="fin-{{ reserva.id }}" name="fecha_fin" type="date"
+                   value="{{ reserva.fecha_fin.isoformat() }}" required>
+            <button type="submit">Guardar cambios</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}<p>No hay reservas para gestionar.</p>{% endif %}
+{% endblock %}

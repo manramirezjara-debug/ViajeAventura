@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Destinos · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Administrar destinos</h1>
+<section class="panel form">
+  <h2>{% if editar %}Editar {{ editar.nombre }}{% else %}Agregar destino{% endif %}</h2>
+  <form method="post" action="{{ url_for('editar_destino', destino_id=editar.id) if editar else url_for('crear_destino') }}">
+    <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+    <label for="nombre">Nombre del destino</label>
+    <input id="nombre" name="nombre" maxlength="120" value="{{ editar.nombre if editar else '' }}" required>
+    <label for="ciudad">Ciudad</label>
+    <input id="ciudad" name="ciudad" maxlength="120" value="{{ editar.ciudad if editar else '' }}" required>
+    <label for="pais">País</label>
+    <input id="pais" name="pais" maxlength="120" value="{{ editar.pais if editar else '' }}" required>
+    <label for="descripcion">Descripción</label>
+    <textarea id="descripcion" name="descripcion" maxlength="2000" required>{{ editar.descripcion if editar else '' }}</textarea>
+    <p><button type="submit">{{ 'Guardar cambios' if editar else 'Crear destino' }}</button>
+      {% if editar %}<a class="button" href="{{ url_for('destinos_admin') }}">Cancelar</a>{% endif %}</p>
+  </form>
+</section>
+<h2>Destinos registrados</h2>
+{% if destinos %}
+  <div class="grid">
+    {% for destino in destinos %}
+      <article class="card">
+        <h3>{{ destino.nombre }}</h3>
+        <p>{{ destino.ciudad }}, {{ destino.pais }}</p>
+        <p>{{ destino.descripcion }}</p>
+        <p><strong>Estado:</strong> {{ 'Activo' if destino.activo else 'Inactivo' }}</p>
+        <a class="button" href="{{ url_for('editar_destino', destino_id=destino.id) }}">Editar</a>
+        <form class="inline" method="post" action="{{ url_for('cambiar_estado_destino', destino_id=destino.id) }}"
+              onsubmit="return confirm('¿Cambiar el estado de este destino?');">
+          <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+          <button class="{{ 'danger' if destino.activo else '' }}" type="submit">
+            {{ 'Desactivar' if destino.activo else 'Reactivar' }}
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}<p class="muted">Todavía no hay destinos registrados.</p>{% endif %}
+{% endblock %}

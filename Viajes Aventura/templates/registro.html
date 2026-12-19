@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta · Viajes Aventura{% endblock %}
+{% block content %}
+<section class="panel form">
+  <h1>Crear cuenta</h1>
+  <p class="muted">El registro público crea una cuenta de cliente. Las cuentas de empleado y administrador las habilita el administrador.</p>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" name="nombre" maxlength="120" autocomplete="name" required>
+    <label for="correo">Correo electrónico</label>
+    <input id="correo" name="correo" type="email" maxlength="254" autocomplete="email" required>
+    <label for="usuario">Nombre de usuario</label>
+    <input id="usuario" name="usuario" minlength="3" maxlength="40" autocomplete="username" required>
+    <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
+    <input id="contrasena" name="contrasena" type="password" minlength="8" maxlength="1024"
+           autocomplete="new-password" required>
+    <p><button type="submit">Crear cuenta</button></p>
+  </form>
+</section>
+{% endblock %}

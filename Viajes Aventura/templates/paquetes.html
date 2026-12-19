@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Paquetes · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Administrar paquetes turísticos</h1>
+<section class="panel form">
+  <h2>{% if editar %}Editar {{ editar.nombre }}{% else %}Crear paquete{% endif %}</h2>
+  {% if destinos %}
+    <form method="post" action="{{ url_for('editar_paquete', paquete_id=editar.id) if editar else url_for('crear_paquete') }}">
+      <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+      <label for="nombre">Nombre del paquete</label>
+      <input id="nombre" name="nombre" maxlength="160" value="{{ editar.nombre if editar else '' }}" required>
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" name="descripcion" maxlength="3000" required>{{ editar.descripcion if editar else '' }}</textarea>
+      <label for="fecha_inicio">Fecha de inicio</label>
+      <input id="fecha_inicio" name="fecha_inicio" type="date"
+             value="{{ editar.fecha_inicio.isoformat() if editar else '' }}" required>
+      <label for="fecha_fin">Fecha de término</label>
+      <input id="fecha_fin" name="fecha_fin" type="date"
+             value="{{ editar.fecha_fin.isoformat() if editar else '' }}" required>
+      <label for="costo">Costo por persona</label>
+      <input id="costo" name="costo" type="number" min="0.01" step="0.01"
+             value="{{ editar.costo if editar else '' }}" required>
+      <label for="cupos">Cupos totales</label>
+      <input id="cupos" name="cupos" type="number" min="1"
+             value="{{ editar.cupos_totales if editar else '' }}" required>
+      <label>Destinos incluidos (selecciona uno o más)</label>
+      <div class="checkbox-list">
+        {% for destino in destinos %}
+          <label>
+            <input type="checkbox" name="destino_ids" value="{{ destino.id }}"
+              {% if not destino.activo %}disabled{% endif %}
+              {% if editar and destino.id in editar.destinos|map(attribute='id')|list %}checked{% endif %}>
+            {{ destino.nombre }} · {{ destino.pais }}{% if not destino.activo %} (inactivo; reactívalo para editar este paquete){% endif %}
+          </label>
+        {% endfor %}
+      </div>
+      <p><button type="submit">{{ 'Guardar cambios' if editar else 'Crear paquete' }}</button>
+        {% if editar %}<a class="button" href="{{ url_for('paquetes_admin') }}">Cancelar</a>{% endif %}</p>
+    </form>
+  {% else %}
+    <p>Registra al menos un destino antes de crear paquetes.</p>
+    <a class="button" href="{{ url_for('destinos_admin') }}">Administrar destinos</a>
+  {% endif %}
+</section>
+<h2>Paquetes registrados</h2>
+{% if paquetes %}
+  <div class="grid">
+    {% for paquete in paquetes %}
+      <article class="card">
+        <h3>{{ paquete.nombre }}</h3>
+        <p>{{ paquete.descripcion }}</p>
+        <p><strong>Destinos:</strong>
+          {% for destino in paquete.destinos %}{{ destino.nombre }} ({{ destino.pais }}){% if not loop.last %}, {% endif %}
+          {% else %}Sin destinos{% endfor %}
+        </p>
+        <p>{{ paquete.fecha_inicio }} al {{ paquete.fecha_fin }}</p>
+        <p>${{ "%.2f"|format(paquete.costo) }} por persona ·
+           {{ paquete.cupos_disponibles }}/{{ paquete.cupos_totales }} cupos disponibles</p>
+        <p><strong>Estado:</strong> {{ 'Activo' if paquete.activo else 'Inactivo' }}</p>
+        <a class="button" href="{{ url_for('editar_paquete', paquete_id=paquete.id) }}">Editar</a>
+        <form class="inline" method="post" action="{{ url_for('cambiar_estado_paquete', paquete_id=paquete.id) }}"
+              onsubmit="return confirm('¿Cambiar el estado de este paquete?');">
+          <input type="hidden" name="_csrf_token" value="{{ session['_csrf_token'] }}">
+          <button class="{{ 'danger' if paquete.activo else '' }}" type="submit">
+            {{ 'Desactivar' if paquete.activo else 'Reactivar' }}
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}<p class="muted">Todavía no hay paquetes registrados.</p>{% endif %}
+{% endblock %}

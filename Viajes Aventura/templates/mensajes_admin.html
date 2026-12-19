@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Mensajes de clientes · Viajes Aventura{% endblock %}
+{% block content %}
+<h1>Bandeja de mensajes</h1>
+<p>Conversaciones privadas iniciadas por clientes.</p>
+{% if conversaciones %}
+  <div class="grid">
+    {% for conversacion in conversaciones %}
+      <article class="card">
+        <h2>{{ conversacion.nombre }} · @{{ conversacion.usuario }}</h2>
+        <p>{{ conversacion.cantidad_mensajes }} mensajes ·
+          último: {{ conversacion.ultimo_envio.strftime("%Y-%m-%d %H:%M") }}</p>
+        <p>{{ conversacion.ultimo_mensaje }}</p>
+        <a class="button" href="{{ url_for('responder_mensajes_admin', cliente_id=conversacion.cliente_id) }}">
+          Abrir conversación
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="panel"><p>Aún no hay conversaciones iniciadas por clientes.</p></section>
+{% endif %}
+{% endblock %}
